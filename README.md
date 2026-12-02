@@ -28,7 +28,7 @@ Las carpetas de evidencias y diagramas deben incluirse con los archivos que se h
 ## Instrucciones de ejecución
 
 1. Abrir MySQL Workbench y conectarse al servidor MySQL.
-2. Abrir y ejecutar `estructura.sql` para crear la base de datos `MediSistema` y sus siete tablas. El archivo debe incluir la columna `id_empleado_supervisor` y su clave foránea.
+2. Abrir y ejecutar `estructura.sql` para crear la base de datos `MediSistema` y sus nueve tablas. El archivo debe incluir la columna `id_empleado_supervisor` y su clave foránea.
 3. Abrir y ejecutar `datos.sql` para cargar los datos de prueba. Los empleados deben insertarse antes de los médicos cuando estos se registran con un supervisor asignado.
 4. Abrir `consultas.sql` y ejecutar primero las tres vistas y luego las consultas numeradas.
 5. Revisar los resultados en Result Grid. Para obtener evidencias, seleccionar cada consulta y ejecutarla individualmente.
@@ -39,8 +39,10 @@ Los scripts de creación e inserción están previstos para una base de datos nu
 
 | Entidad | Clave primaria | Claves foráneas / relaciones |
 | --- | --- | --- |
-| `empleado` | `id` | Personal no médico y supervisores. |
-| `medico` | `id` | `id_empleado_supervisor` → `empleado.id` (opcional). |
+| `tipo_empleado` | `id` | Catalogo de cargos de empleados. |
+| `especialidad` | `id` | Catalogo de especialidades medicas. |
+| `empleado` | `id` | `id_tipo_empleado` → `tipo_empleado.id`; personal no médico y supervisores. |
+| `medico` | `id` | `id_especialidad` → `especialidad.id`; `id_empleado_supervisor` → `empleado.id` (opcional). |
 | `paciente` | `id` | `id_medico` → `medico.id`. |
 | `horario_medico` | `id` | `id_medico` → `medico.id`. |
 | `sustitucion` | `id` | `id_medico_sustituido` y `id_medico_sustituto` → `medico.id`. |
@@ -49,6 +51,8 @@ Los scripts de creación e inserción están previstos para una base de datos nu
 
 ### Relaciones y cardinalidades
 
+- Un tipo de empleado puede aplicarse a cero o muchos empleados; cada empleado tiene un tipo.
+- Una especialidad puede asignarse a cero o muchos médicos; cada médico tiene una especialidad.
 - Un empleado puede supervisar cero o muchos médicos; cada médico puede tener cero o un supervisor.
 - Un médico puede tener cero o muchos pacientes; cada paciente tiene un médico asignado.
 - Un médico puede tener cero o muchos horarios y registros de vacaciones.
@@ -249,7 +253,7 @@ WHERE vp.CantidadPacientes > 5;
 ### 13. Total de días de vacaciones planificadas y disfrutadas por cada tipo de empleado
 
 ```sql
-SELECT e.cargo,
+SELECT te.nombre AS tipo_empleado,
        COALESCE(SUM(
            CASE
                WHEN v.estado = 'Planificada'
@@ -263,8 +267,9 @@ SELECT e.cargo,
            END
        ), 0) AS DiasDisfrutados
 FROM empleado AS e
+INNER JOIN tipo_empleado AS te ON e.id_tipo_empleado = te.id
 LEFT JOIN vacaciones_empleado AS v ON e.id = v.id_empleado
-GROUP BY e.cargo;
+GROUP BY te.id, te.nombre;
 ```
 
 **Explicación:** agrupa los empleados por cargo y acumula los días de vacaciones de acuerdo con su estado mediante CASE, SUM y DATEDIFF.
@@ -306,11 +311,12 @@ GROUP BY m.tipo;
 ### 17. Total de pacientes por médico y por especialidad
 
 ```sql
-SELECT m.nombre, m.apellido, m.especialidad,
+SELECT m.nombre, m.apellido, esp.nombre AS especialidad,
        COUNT(p.id) AS TotalPacientes
 FROM medico AS m
+INNER JOIN especialidad AS esp ON m.id_especialidad = esp.id
 LEFT JOIN paciente AS p ON m.id = p.id_medico
-GROUP BY m.id, m.nombre, m.apellido, m.especialidad;
+GROUP BY m.id, m.nombre, m.apellido, esp.id, esp.nombre;
 ```
 
 **Explicación:** muestra el total de pacientes asignados a cada médico junto con su especialidad. LEFT JOIN incluye médicos sin pacientes.
@@ -366,11 +372,12 @@ AND vp.CantidadPacientes = (
 ### 20. Total de horas de consulta por especialidad y día de la semana
 
 ```sql
-SELECT m.especialidad, h.dia_semana,
+SELECT esp.nombre AS especialidad, h.dia_semana,
        SUM(TIME_TO_SEC(TIMEDIFF(h.hora_fin, h.hora_inicio)) / 3600) AS TotalHoras
 FROM medico AS m
+INNER JOIN especialidad AS esp ON m.id_especialidad = esp.id
 INNER JOIN horario_medico AS h ON m.id = h.id_medico
-GROUP BY m.especialidad, h.dia_semana;
+GROUP BY esp.id, esp.nombre, h.dia_semana;
 ```
 
 **Explicación:** calcula la duración de los horarios y acumula las horas por especialidad y día de la semana.
@@ -414,4 +421,4 @@ Los resultados de las consultas 4, 5, 9 y 19 corresponden al 30 de noviembre de 
 
 ## Conclusión
 
-MediSistema organiza la información del centro de salud mediante siete tablas relacionadas y tres vistas reutilizables. Las veinte consultas permiten obtener información sobre pacientes, personal, vacaciones, sustituciones y horarios de consulta utilizando operaciones de selección, relaciones, agrupaciones, funciones de agregación y subconsultas en MySQL.
+MediSistema organiza la información del centro de salud mediante nueve tablas relacionadas y tres vistas reutilizables. Las veinte consultas permiten obtener información sobre pacientes, personal, vacaciones, sustituciones y horarios de consulta utilizando operaciones de selección, relaciones, agrupaciones, funciones de agregación y subconsultas en MySQL.

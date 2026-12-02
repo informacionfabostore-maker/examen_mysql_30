@@ -3,16 +3,16 @@ CREATE DATABASE IF NOT EXISTS MediSistema;
 
 USE MediSistema;
 
--- Tabla de medicos
-CREATE TABLE medico (
+-- Catalogo de tipos de empleados
+CREATE TABLE tipo_empleado (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    apellido VARCHAR(100) NOT NULL,
-    documento VARCHAR(20) NOT NULL UNIQUE,
-    telefono VARCHAR(20),
-    direccion VARCHAR(150),
-    especialidad VARCHAR(100),
-    tipo ENUM('Titular', 'Interino', 'Sustituto') NOT NULL
+    nombre VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Catalogo de especialidades medicas
+CREATE TABLE especialidad (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE
 );
 
 -- Tabla de empleados
@@ -23,8 +23,23 @@ CREATE TABLE empleado (
     documento VARCHAR(20) NOT NULL UNIQUE,
     telefono VARCHAR(20),
     direccion VARCHAR(150),
-    cargo ENUM('ATS', 'Auxiliar de enfermeria',
-               'Celador', 'Administrativo') NOT NULL
+    id_tipo_empleado INT NOT NULL,
+    FOREIGN KEY (id_tipo_empleado) REFERENCES tipo_empleado(id)
+);
+
+-- Tabla de medicos; se crea despues de empleado para incluir la relacion de supervision
+CREATE TABLE medico (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    documento VARCHAR(20) NOT NULL UNIQUE,
+    telefono VARCHAR(20),
+    direccion VARCHAR(150),
+    id_especialidad INT NOT NULL,
+    tipo ENUM('Titular', 'Interino', 'Sustituto') NOT NULL,
+    id_empleado_supervisor INT NULL,
+    FOREIGN KEY (id_especialidad) REFERENCES especialidad(id),
+    FOREIGN KEY (id_empleado_supervisor) REFERENCES empleado(id)
 );
 
 -- Tabla de pacientes

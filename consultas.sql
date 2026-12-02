@@ -1,5 +1,28 @@
 USE MediSistema;
 
+-- VISTAS requeridas por las consultas 1, 3, 7, 11, 12 y 19
+CREATE OR REPLACE VIEW vista_pacientes_medicos AS
+SELECT m.id, m.nombre, m.apellido,
+       COUNT(p.id) AS CantidadPacientes
+FROM medico AS m
+LEFT JOIN paciente AS p ON m.id = p.id_medico
+GROUP BY m.id, m.nombre, m.apellido;
+
+CREATE OR REPLACE VIEW vista_horas_medicos AS
+SELECT m.id, m.nombre, m.apellido,
+       SUM(TIME_TO_SEC(TIMEDIFF(h.hora_fin, h.hora_inicio)) / 3600) AS HorasSemanales
+FROM medico AS m
+INNER JOIN horario_medico AS h ON m.id = h.id_medico
+GROUP BY m.id, m.nombre, m.apellido;
+
+CREATE OR REPLACE VIEW vista_supervisores AS
+SELECT e.id, e.nombre, e.apellido,
+       COUNT(p.id) AS CantidadPacientes
+FROM empleado AS e
+LEFT JOIN medico AS m ON e.id = m.id_empleado_supervisor
+LEFT JOIN paciente AS p ON m.id = p.id_medico
+GROUP BY e.id, e.nombre, e.apellido;
+
 -- CONSULTA 1
 -- Numero de pacientes atendidos por cada medico
 
@@ -166,7 +189,7 @@ WHERE vp.CantidadPacientes > 5;
 -- Total de dias de vacaciones planificadas
 -- y disfrutadas por cada tipo de empleado
 
-SELECT e.cargo,
+SELECT te.nombre AS tipo_empleado,
        COALESCE(SUM(
            CASE
                WHEN v.estado = 'Planificada'
@@ -180,9 +203,11 @@ SELECT e.cargo,
            END
        ), 0) AS DiasDisfrutados
 FROM empleado AS e
+INNER JOIN tipo_empleado AS te
+ON e.id_tipo_empleado = te.id
 LEFT JOIN vacaciones_empleado AS v
 ON e.id = v.id_empleado
-GROUP BY e.cargo;
+GROUP BY te.id, te.nombre;
 
 
 -- CONSULTA 14
@@ -226,13 +251,15 @@ GROUP BY m.tipo;
 -- Total de pacientes por medico
 -- y por especialidad
 
-SELECT m.nombre, m.apellido, m.especialidad,
+SELECT m.nombre, m.apellido, e.nombre AS especialidad,
        COUNT(p.id) AS TotalPacientes
 FROM medico AS m
+INNER JOIN especialidad AS e
+ON m.id_especialidad = e.id
 LEFT JOIN paciente AS p
 ON m.id = p.id_medico
 GROUP BY m.id, m.nombre, m.apellido,
-         m.especialidad;
+         e.id, e.nombre;
 
 
 -- CONSULTA 18
@@ -293,11 +320,13 @@ AND vp.CantidadPacientes = (
 -- Total de horas de consulta por
 -- especialidad y dia de la semana
 
-SELECT m.especialidad, h.dia_semana,
+SELECT e.nombre AS especialidad, h.dia_semana,
        SUM(TIME_TO_SEC(TIMEDIFF(
            h.hora_fin, h.hora_inicio
        )) / 3600) AS TotalHoras
 FROM medico AS m
+INNER JOIN especialidad AS e
+ON m.id_especialidad = e.id
 INNER JOIN horario_medico AS h
 ON m.id = h.id_medico
-GROUP BY m.especialidad, h.dia_semana;
+GROUP BY e.id, e.nombre, h.dia_semana;

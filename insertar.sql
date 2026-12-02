@@ -1,24 +1,39 @@
 USE MediSistema;
 
+-- Insertar tipos de empleados
+INSERT INTO tipo_empleado (id, nombre)
+VALUES
+(1, 'ATS'),
+(2, 'Auxiliar de enfermeria'),
+(3, 'Celador'),
+(4, 'Administrativo');
+
+-- Insertar especialidades medicas
+INSERT INTO especialidad (id, nombre)
+VALUES
+(1, 'Medicina general'),
+(2, 'Pediatria'),
+(3, 'Cardiologia');
+
 -- Insertar empleados
 INSERT INTO empleado
-(id, nombre, apellido, documento, telefono, direccion, cargo)
+(id, nombre, apellido, documento, telefono, direccion, id_tipo_empleado)
 VALUES
-(1, 'Maria', 'Lopez', '2001', '3100000001', 'Calle 12', 'ATS'),
-(2, 'Ana', 'Perez', '2002', '3100000002', 'Calle 15', 'Auxiliar de enfermeria'),
-(3, 'Pedro', 'Garcia', '2003', '3100000003', 'Calle 18', 'Celador'),
-(4, 'Diana', 'Castro', '2004', '3100000004', 'Calle 22', 'Administrativo'),
-(5, 'Luisa', 'Moreno', '2005', '3100000005', 'Calle 25', 'ATS');
+(1, 'Maria', 'Lopez', '2001', '3100000001', 'Calle 12', 1),
+(2, 'Ana', 'Perez', '2002', '3100000002', 'Calle 15', 2),
+(3, 'Pedro', 'Garcia', '2003', '3100000003', 'Calle 18', 3),
+(4, 'Diana', 'Castro', '2004', '3100000004', 'Calle 22', 4),
+(5, 'Luisa', 'Moreno', '2005', '3100000005', 'Calle 25', 1);
 
 -- Insertar medicos
 INSERT INTO medico
-(id, nombre, apellido, documento, telefono, direccion, especialidad, tipo, id_empleado_supervisor)
+(id, nombre, apellido, documento, telefono, direccion, id_especialidad, tipo, id_empleado_supervisor)
 VALUES
-(1, 'Carlos', 'Ramirez', '1001', '3000000001', 'Calle 10', 'Medicina general', 'Titular', 1),
-(2, 'Laura', 'Gomez', '1002', '3000000002', 'Calle 20', 'Pediatria', 'Titular', 1),
-(3, 'Andres', 'Torres', '1003', '3000000003', 'Calle 30', 'Cardiologia', 'Interino', 4),
-(4, 'Sofia', 'Martinez', '1004', '3000000004', 'Calle 40', 'Medicina general', 'Sustituto', 4),
-(5, 'Daniel', 'Rojas', '1005', '3000000005', 'Calle 50', 'Pediatria', 'Sustituto', 5);
+(1, 'Carlos', 'Ramirez', '1001', '3000000001', 'Calle 10', 1, 'Titular', 1),
+(2, 'Laura', 'Gomez', '1002', '3000000002', 'Calle 20', 2, 'Titular', 1),
+(3, 'Andres', 'Torres', '1003', '3000000003', 'Calle 30', 3, 'Interino', 4),
+(4, 'Sofia', 'Martinez', '1004', '3000000004', 'Calle 40', 1, 'Sustituto', 4),
+(5, 'Daniel', 'Rojas', '1005', '3000000005', 'Calle 50', 2, 'Sustituto', 5);
 
 -- Insertar pacientes
 INSERT INTO paciente
@@ -75,3 +90,4 @@ VALUES
 (2, '2026-10-01', '2026-10-15', 'Disfrutada'),
 (3, '2026-12-10', '2026-12-25', 'Planificada'),
 (4, '2026-09-01', '2026-09-15', 'Disfrutada');
+
