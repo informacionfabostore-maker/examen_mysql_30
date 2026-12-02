@@ -1,5 +1,28 @@
 USE MediSistema;
 
+-- Crear o actualizar las vistas reutilizadas por las consultas 1, 3, 7, 11, 12 y 19.
+CREATE OR REPLACE VIEW vista_pacientes_medicos AS
+SELECT m.id, m.nombre, m.apellido,
+       COUNT(p.id) AS CantidadPacientes
+FROM medico AS m
+LEFT JOIN paciente AS p ON m.id = p.id_medico
+GROUP BY m.id, m.nombre, m.apellido;
+
+CREATE OR REPLACE VIEW vista_horas_medicos AS
+SELECT m.id, m.nombre, m.apellido,
+       COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(h.hora_fin, h.hora_inicio)) / 3600), 0) AS HorasSemanales
+FROM medico AS m
+LEFT JOIN horario_medico AS h ON m.id = h.id_medico
+GROUP BY m.id, m.nombre, m.apellido;
+
+CREATE OR REPLACE VIEW vista_supervisores AS
+SELECT e.id, e.nombre, e.apellido,
+       COUNT(p.id) AS CantidadPacientes
+FROM empleado AS e
+LEFT JOIN medico AS m ON e.id = m.id_empleado_supervisor
+LEFT JOIN paciente AS p ON m.id = p.id_medico
+GROUP BY e.id, e.nombre, e.apellido;
+
 -- CONSULTA 1
 -- Numero de pacientes atendidos por cada medico
 

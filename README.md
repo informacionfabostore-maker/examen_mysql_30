@@ -16,22 +16,21 @@ MediSistema es una base de datos relacional para gestionar la información de un
 
 | Archivo | Contenido |
 | --- | --- |
-| `estructura.sql` | Creación de la base de datos, tablas, claves primarias y foráneas. |
-| `datos.sql` | Inserción de datos ficticios de prueba. |
+| `estructura.sql` | Creación de la base de datos, siete tablas, claves primarias y foráneas. |
+| `datos.sql` | Inserción de datos ficticios de prueba en el orden correcto. |
 | `consultas.sql` | Creación de tres vistas y ejecución de las 20 consultas del examen. |
 | `README.md` | Documentación e instrucciones de ejecución. |
-| `diagramas/` | Evidencias del modelo lógico y físico. |
-| `evidencias/` | Capturas de los resultados de las consultas. |
+| `Diagrama.mmd` | Fuente editable del diagrama entidad-relación Mermaid, sincronizado con el esquema SQL. |
 
-Las carpetas de evidencias y diagramas deben incluirse con los archivos que se hayan generado efectivamente.
+El diagrama lógico de este README y su fuente `Diagrama.mmd` corresponden al esquema SQL. Si la entrega exige capturas de pantalla de Workbench o de resultados, deben exportarse desde la aplicación después de ejecutar los scripts.
 
 ## Instrucciones de ejecución
 
 1. Abrir MySQL Workbench y conectarse al servidor MySQL.
-2. Abrir y ejecutar `estructura.sql` para crear la base de datos `MediSistema` y sus siete tablas. El archivo debe incluir la columna `id_empleado_supervisor` y su clave foránea.
-3. Abrir y ejecutar `datos.sql` para cargar los datos de prueba. Los empleados deben insertarse antes de los médicos cuando estos se registran con un supervisor asignado.
-4. Abrir `consultas.sql` y ejecutar primero las tres vistas y luego las consultas numeradas.
-5. Revisar los resultados en Result Grid. Para obtener evidencias, seleccionar cada consulta y ejecutarla individualmente.
+2. Abrir y ejecutar `estructura.sql` para crear la base de datos `MediSistema` y sus siete tablas, incluida la relación opcional entre médicos y empleados supervisores.
+3. Abrir y ejecutar `datos.sql` una sola vez para cargar todos los datos de prueba. El script inserta primero empleados y luego médicos, pacientes, horarios, sustituciones y vacaciones.
+4. Abrir `consultas.sql`. Ejecutarlo completo crea o actualiza las tres vistas y ejecuta las consultas numeradas; también se puede ejecutar la sección de vistas una vez y luego seleccionar cada consulta individualmente.
+5. Revisar los resultados en Result Grid. Para obtener capturas de evidencia, seleccionar cada consulta y ejecutarla individualmente.
 
 Los scripts de creación e inserción están previstos para una base de datos nueva; no deben volver a ejecutarse sobre las mismas tablas y registros sin preparar previamente el entorno. Si las vistas ya existen, ejecutar únicamente las consultas SELECT.
 
@@ -55,6 +54,17 @@ Los scripts de creación e inserción están previstos para una base de datos nu
 - Un médico puede participar en cero o muchas sustituciones en cada rol (sustituido o sustituto); cada sustitución relaciona exactamente un médico de cada rol.
 - Un empleado puede tener cero o muchos registros de vacaciones.
 
+```mermaid
+erDiagram
+    EMPLEADO ||--o{ MEDICO : supervisa
+    MEDICO ||--o{ PACIENTE : tiene_asignado
+    MEDICO ||--o{ HORARIO_MEDICO : tiene
+    MEDICO ||--o{ VACACIONES_MEDICO : registra
+    EMPLEADO ||--o{ VACACIONES_EMPLEADO : registra
+    MEDICO ||--o{ SUSTITUCION : es_sustituido
+    MEDICO ||--o{ SUSTITUCION : sustituye
+```
+
 ## Vistas
 
 Las vistas permiten reutilizar los resultados de las agrupaciones sin repetir consultas completas. Se deben crear antes de ejecutar las consultas que dependen de ellas.
@@ -62,21 +72,21 @@ Las vistas permiten reutilizar los resultados de las agrupaciones sin repetir co
 ```sql
 USE MediSistema;
 
-CREATE VIEW vista_pacientes_medicos AS
+CREATE OR REPLACE VIEW vista_pacientes_medicos AS
 SELECT m.id, m.nombre, m.apellido,
        COUNT(p.id) AS CantidadPacientes
 FROM medico AS m
 LEFT JOIN paciente AS p ON m.id = p.id_medico
 GROUP BY m.id, m.nombre, m.apellido;
 
-CREATE VIEW vista_horas_medicos AS
+CREATE OR REPLACE VIEW vista_horas_medicos AS
 SELECT m.id, m.nombre, m.apellido,
-       SUM(TIME_TO_SEC(TIMEDIFF(h.hora_fin, h.hora_inicio)) / 3600) AS HorasSemanales
+       COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(h.hora_fin, h.hora_inicio)) / 3600), 0) AS HorasSemanales
 FROM medico AS m
-INNER JOIN horario_medico AS h ON m.id = h.id_medico
+LEFT JOIN horario_medico AS h ON m.id = h.id_medico
 GROUP BY m.id, m.nombre, m.apellido;
 
-CREATE VIEW vista_supervisores AS
+CREATE OR REPLACE VIEW vista_supervisores AS
 SELECT e.id, e.nombre, e.apellido,
        COUNT(p.id) AS CantidadPacientes
 FROM empleado AS e
@@ -402,7 +412,7 @@ Los datos ficticios propuestos incluyen 5 médicos, 5 empleados, 11 pacientes, 9
 | 19 | Carlos Ramírez: 6 pacientes. |
 | 20 | 7 filas agrupadas por especialidad y día. |
 
-Los resultados de las consultas 4, 5, 9 y 19 corresponden al 30 de noviembre de 2026 y pueden variar al ejecutarlas en otra fecha debido al uso de CURDATE().
+Los resultados de las consultas 4, 5, 9 y 19 corresponden al 2 de diciembre de 2026 y pueden variar al ejecutarlas en otra fecha debido al uso de CURDATE().
 
 ## Evidencias y consideraciones
 

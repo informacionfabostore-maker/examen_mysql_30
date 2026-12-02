@@ -1,0 +1,61 @@
+erDiagram
+    EMPLEADO {
+        int id PK
+        varchar nombre
+        varchar apellido
+        varchar documento UK
+        enum cargo
+    }
+    MEDICO {
+        int id PK
+        varchar nombre
+        varchar apellido
+        varchar documento UK
+        varchar especialidad
+        enum tipo
+        int id_empleado_supervisor FK
+    }
+    PACIENTE {
+        int id PK
+        varchar nombre
+        varchar apellido
+        varchar documento UK
+        date fecha_nacimiento
+        int id_medico FK
+    }
+    HORARIO_MEDICO {
+        int id PK
+        int id_medico FK
+        enum dia_semana
+        time hora_inicio
+        time hora_fin
+    }
+    SUSTITUCION {
+        int id PK
+        int id_medico_sustituido FK
+        int id_medico_sustituto FK
+        date fecha_inicio
+        date fecha_fin
+    }
+    VACACIONES_MEDICO {
+        int id PK
+        int id_medico FK
+        date fecha_inicio
+        date fecha_fin
+        enum estado
+    }
+    VACACIONES_EMPLEADO {
+        int id PK
+        int id_empleado FK
+        date fecha_inicio
+        date fecha_fin
+        enum estado
+    }
+
+    EMPLEADO ||--o{ MEDICO : supervisa
+    MEDICO ||--o{ PACIENTE : tiene_asignado
+    MEDICO ||--o{ HORARIO_MEDICO : tiene
+    MEDICO ||--o{ VACACIONES_MEDICO : registra
+    EMPLEADO ||--o{ VACACIONES_EMPLEADO : registra
+    MEDICO ||--o{ SUSTITUCION : es_sustituido
+    MEDICO ||--o{ SUSTITUCION : sustituye
