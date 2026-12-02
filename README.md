@@ -20,9 +20,10 @@ MediSistema es una base de datos relacional para gestionar la información de un
 | `datos.sql` | Inserción de datos ficticios de prueba en el orden correcto. |
 | `consultas.sql` | Creación de tres vistas y ejecución de las 20 consultas del examen. |
 | `README.md` | Documentación e instrucciones de ejecución. |
+| `Diagrama.mwb` | Archivo de modelo de MySQL Workbench recibido. |
 | `Diagrama.mmd` | Fuente editable del diagrama entidad-relación Mermaid, sincronizado con el esquema SQL. |
 
-El diagrama lógico de este README y su fuente `Diagrama.mmd` corresponden al esquema SQL. Si la entrega exige capturas de pantalla de Workbench o de resultados, deben exportarse desde la aplicación después de ejecutar los scripts.
+El diagrama lógico de este README y su fuente `Diagrama.mmd` corresponden al esquema SQL. Se conserva `Diagrama.mwb` como archivo recibido; hay que actualizarlo en Workbench para que también represente la relación médico-supervisor. Las capturas reales del modelo y de los resultados de consultas deben exportarse desde Workbench después de conectar el servidor y ejecutar los scripts.
 
 ## Instrucciones de ejecución
 
